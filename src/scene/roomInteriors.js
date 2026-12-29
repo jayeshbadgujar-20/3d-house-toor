@@ -271,7 +271,7 @@ export function buildRoomInteriorScene(roomId) {
   // ────────────────────────────────────────────────
   // 1. HALL & LIVING (20'-9" x 15'-0") + STAIR & POOJA
   // ────────────────────────────────────────────────
-  if (roomId === 'hall' || roomId === 'pooja' || roomId === 'otta') {
+  if (roomId === 'hall' || roomId === 'pooja') {
     const W = 4.57; // Exact CAD: 15'-0" width
     const D = 6.32; // Exact CAD: 20'-9" total Hall + Stair depth
     buildShell(W, D, mats.floorTile);
@@ -464,7 +464,85 @@ export function buildRoomInteriorScene(roomId) {
   }
 
   // ────────────────────────────────────────────────
-  // 5. FIRST-FLOOR PERGOLA TERRACE (EXACT MATCH TO ELEVATION 1/2/3!)
+  // 5. OTTA & ARRIVAL VERANDA (EXACT CAD: 7'-10" x 9'-9" = 2.39m x 2.97m)
+  // ────────────────────────────────────────────────
+  else if (roomId === 'otta') {
+    scene.background = new THREE.Color(0x9fb8cc);
+
+    // Procedural stacked-stone texture matching elevation2/3 front facade
+    const stoneTex = makeTex(512, (ctx, s) => {
+      ctx.fillStyle = '#5e564c';
+      ctx.fillRect(0, 0, s, s);
+      const rows = 14;
+      const rh = s / rows;
+      const pal = ['#8f8272', '#a89b8a', '#72675a', '#60584f', '#9a8670', '#7e766b'];
+      let sd = 29;
+      const rnd = () => ((sd = (sd * 16807) % 2147483647) - 1) / 2147483646;
+      for (let r = 0; r < rows; r++) {
+        let x = -rnd() * 35;
+        while (x < s) {
+          const w = 48 + rnd() * 90;
+          ctx.fillStyle = pal[Math.floor(rnd() * pal.length)];
+          ctx.fillRect(x + 2, r * rh + 2, w - 3, rh - 3);
+          ctx.fillStyle = 'rgba(255,248,238,0.12)';
+          ctx.fillRect(x + 2, r * rh + 2, w - 3, 2);
+          x += w;
+        }
+      }
+    }, 2.4, 1.5);
+    const stoneMat = new THREE.MeshStandardMaterial({ map: stoneTex, roughness: 0.88 });
+
+    // Raised veranda concrete floor (2.97m wide x 2.39m deep) + entry step + scored front sidewalk
+    addBox(roomGroup, 3.8, 0.24, 2.75, 0, -0.12, 0, mats.floorTerrace, false, true);
+    addBox(roomGroup, 5.8, 0.14, 1.85, 0, -0.25, 2.05, mats.wallAccentGrey, false, true);
+    addBox(roomGroup, 1.4, 0.12, 0.42, 0.85, -0.18, 1.48, mats.wallAccentGrey, false, true);
+
+    // Stacked-stone front house wall (behind Otta at -Z)
+    addBox(roomGroup, 4.4, 3.25, 0.24, 0, 1.62, -1.42, stoneMat, false, true);
+    // Overhead soffit ceiling + warm recessed downlights
+    addBox(roomGroup, 4.4, 0.2, 2.7, 0, 3.12, -0.18, mats.ceiling, false, true);
+    [-1.1, 0, 1.1].forEach((lx) => {
+      addBox(roomGroup, 0.14, 0.03, 0.14, lx, 3.01, -0.25, mats.ledWarm, false, false);
+    });
+    // Signature peach horizontal chajja beam across front edge
+    addBox(roomGroup, 4.6, 0.18, 0.42, 0, 3.08, 1.25, mats.peachBand);
+
+    // Main grooved teakwood entrance door (right side per floor plan C12!)
+    addGroovedDoor(roomGroup, 1.04, 2.18, 0.72, 0, -1.29, 0, mats.woodWalnut, mats.brass);
+    // Hall barred sliding window beside main door
+    addBarredWindow(roomGroup, 1.32, 1.12, -0.82, 1.56, -1.28, 0, mats.metalDark, mats.windowSky, mats.linenWhite, false);
+    // Tall narrow slit accent window (right edge matching elevation2!)
+    addBarredWindow(roomGroup, 0.42, 1.68, 1.68, 1.52, -1.28, 0, mats.metalDark, mats.windowSky, mats.linenWhite, false);
+
+    // Exact red-dashed L-shaped built-in Otta seating bench on front-left!
+    addBox(roomGroup, 1.48, 0.44, 0.52, -0.92, 0.22, 0.92, mats.wallAccentGrey);
+    addBox(roomGroup, 1.5, 0.06, 0.56, -0.92, 0.46, 0.92, mats.marbleWhite);
+    addBox(roomGroup, 0.52, 0.44, 1.25, -1.4, 0.22, 0.25, mats.wallAccentGrey);
+    addBox(roomGroup, 0.56, 0.06, 1.28, -1.4, 0.46, 0.25, mats.marbleWhite);
+
+    // Right-side boundary charcoal frame + stone return wall
+    addBox(roomGroup, 0.28, 3.25, 2.75, 2.08, 1.62, -0.1, mats.charcoal);
+
+    // Low front-right planter feature wall hint with 3 vertical bronze/warm glow strips
+    addBox(roomGroup, 1.75, 1.18, 0.18, 0.95, 0.59, 1.28, mats.charcoal);
+    addBox(roomGroup, 1.45, 0.92, 0.14, 0.95, 0.58, 1.34, mats.ceiling);
+    [-0.4, 0, 0.4].forEach((ox) => {
+      addBox(roomGroup, 0.06, 0.72, 0.05, 0.95 + ox, 0.58, 1.41, mats.brass, false, false);
+      addBox(roomGroup, 0.03, 0.68, 0.06, 0.95 + ox, 0.58, 1.42, mats.ledWarm, false, false);
+    });
+    // Flanking tropical potted greenery
+    const pot = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.16, 0.36, 12), mats.charcoal);
+    pot.position.set(-1.72, 0.18, 1.05);
+    roomGroup.add(pot);
+    const leaf = new THREE.Mesh(new THREE.DodecahedronGeometry(0.38, 1), mats.foliage);
+    leaf.position.set(-1.72, 0.66, 1.05);
+    roomGroup.add(leaf);
+
+    defaultCam = { pos: [0.35, 1.48, 3.35], target: [0.05, 1.12, -0.65], fov: 58 };
+  }
+
+  // ────────────────────────────────────────────────
+  // 6. FIRST-FLOOR PERGOLA TERRACE (EXACT MATCH TO ELEVATION 1/2/3!)
   // ────────────────────────────────────────────────
   else {
     scene.background = new THREE.Color(0x9fb8cc);

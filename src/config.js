@@ -114,7 +114,7 @@ export const ROOMS = [
     dims: '7′-10″ × 9′-9″',
     pos: [2.4, 1.6, 4.9],
     description:
-      'Raised entrance veranda framed by natural stacked-stone cladding, illuminated planter wall with warm vertical uplights, and slatted charcoal security gate.',
+      'Live 3D entrance veranda (7′-10″ × 9′-9″) featuring the built-in L-shaped marble-top seating bench, stacked-stone facade, grooved teak main door, barred Hall & slit windows, peach chajja overhang with downlights, and glowing planter feature wall.',
     orientation: 'Front Entry',
   },
   {

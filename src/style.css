@@ -1587,11 +1587,20 @@ body,
   white-space: nowrap;
 }
 
-/* ── Responsive ── */
+/* ── Responsive (Tablets & Mobile Phones) ── */
 @media (max-width: 900px) {
   .topbar {
-    padding: 12px 16px;
+    padding: 10px 14px;
+    gap: 8px;
     flex-wrap: wrap;
+  }
+  .brand-mark {
+    width: 34px;
+    height: 34px;
+    font-size: 14px;
+  }
+  .brand-name {
+    font-size: 18px;
   }
   .brand-sub,
   .btn-label,
@@ -1599,55 +1608,275 @@ body,
   .hero-caption {
     display: none;
   }
+  .cta-btn {
+    padding: 8px 14px;
+    font-size: 11px;
+  }
+  .icon-btn {
+    padding: 8px 10px;
+  }
+  /* Horizontally scrollable single-row pill strip for all 5 modes */
   .mode-switcher {
     order: 3;
     width: 100%;
-    justify-content: space-between;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    justify-content: flex-start;
+    gap: 4px;
+    padding: 4px;
+  }
+  .mode-switcher::-webkit-scrollbar {
+    display: none;
   }
   .mode-btn {
-    padding: 7px 10px;
+    padding: 8px 12px;
     font-size: 11px;
-    flex: 1;
+    flex: 0 0 auto;
+    min-height: 34px;
     text-align: center;
   }
   .level-rail {
-    right: 12px;
-    padding: 8px 6px;
+    right: 10px;
+    top: 52%;
+    padding: 8px 5px;
+    gap: 6px;
+    border-radius: 22px;
   }
   .level-pill,
   .rail-action {
     width: 40px;
     height: 40px;
+    border-radius: 12px;
+  }
+  .level-pill strong {
+    font-size: 15px;
   }
   .bottom-dock {
     bottom: 28px;
-    padding: 8px 12px;
+    padding: 9px 14px;
     gap: 10px;
+    border-radius: 18px;
+    width: calc(100vw - 24px);
+    justify-content: center;
   }
-  .camera-presets {
-    display: none;
-  }
+  .camera-presets,
   .dock-divider {
     display: none;
   }
   .solar-control {
-    width: min(260px, 78vw);
+    width: 100%;
+    max-width: 340px;
   }
+  .bottom-meta {
+    left: 14px;
+    right: 14px;
+    bottom: 7px;
+    font-size: 9px;
+    justify-content: center;
+    text-align: center;
+  }
+  .bottom-meta .hint-pill {
+    display: none;
+  }
+  /* Compact mobile hotspot labels so pins don't clutter small screens */
+  .pin-label {
+    padding: 3px 8px;
+    font-size: 9px;
+  }
+  .pin-dot {
+    width: 12px;
+    height: 12px;
+  }
+  .hover-card {
+    display: none;
+  }
+  /* Elevation Gallery */
   .gallery-caption {
-    left: 20px;
-    bottom: 138px;
+    left: 16px;
+    right: 16px;
+    bottom: 164px;
+    max-width: none;
+  }
+  .gallery-caption h2 {
+    font-size: 28px;
   }
   .gallery-thumbs {
-    left: 20px;
+    left: 16px;
     right: auto;
-    bottom: 84px;
+    bottom: 102px;
+    gap: 8px;
   }
   .g-thumb {
     width: 72px;
     height: 46px;
   }
+  /* Guided Tour Overlay on Mobile */
+  .tour-back,
+  .tour-plot-btn {
+    top: 108px;
+    left: 14px;
+    padding: 9px 14px;
+    font-size: 11px;
+  }
+  .tour-floor-wrap {
+    right: 12px;
+    top: 52%;
+    padding: 10px 8px;
+    gap: 8px;
+  }
+  .tour-floor-slider {
+    height: 136px;
+  }
+  .tour-action-btn {
+    bottom: 150px;
+    padding: 12px 22px;
+    font-size: 12px;
+    white-space: nowrap;
+  }
+  .tour-hint {
+    bottom: 104px;
+    max-width: calc(100vw - 24px);
+    white-space: normal;
+    text-align: center;
+    font-size: 10.5px;
+    line-height: 1.35;
+    padding: 6px 12px;
+  }
+  .tour-balcony-copy {
+    left: 14px;
+    right: 78px;
+    top: 156px;
+    max-width: none;
+    padding: 10px 12px;
+  }
+  .tour-sun-panel {
+    bottom: 98px;
+    width: calc(100vw - 24px);
+    padding: 12px 16px;
+  }
+  .tour-sun-clock {
+    font-size: 24px;
+  }
+  /* Modals: Room Viewer, Floor Plan & Booking */
+  .modal {
+    padding: 10px;
+  }
+  .room-viewer-shell,
+  .plan-modal-shell {
+    padding: 14px;
+    border-radius: 16px;
+    gap: 10px;
+    max-height: 95dvh;
+  }
+  .rv-header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+    padding-right: 40px;
+    position: relative;
+  }
+  .rv-header .close-btn {
+    position: absolute;
+    right: 0;
+    top: 0;
+  }
+  .rv-header h2 {
+    font-size: 22px;
+  }
+  .rv-meta-badges {
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .badge-gold,
+  .badge-outline {
+    font-size: 9px;
+    padding: 4px 9px;
+  }
+  .rv-stage {
+    aspect-ratio: 4 / 3;
+    max-height: 46dvh;
+    border-radius: 12px;
+  }
+  .fov-compass {
+    width: 56px;
+    height: 56px;
+    right: 10px;
+    bottom: 10px;
+  }
+  .compass-svg {
+    width: 48px;
+    height: 48px;
+  }
+  .compass-deg {
+    display: none;
+  }
+  .rv-drag-hint {
+    left: 10px;
+    bottom: 10px;
+    font-size: 9px;
+    padding: 4px 9px;
+  }
+  .rv-footer {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+  }
+  .rv-desc {
+    font-size: 11.5px;
+    max-width: none;
+  }
+  .rv-nav {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    padding-bottom: 2px;
+  }
+  .rv-nav::-webkit-scrollbar {
+    display: none;
+  }
+  .rv-chip {
+    flex: 0 0 auto;
+    white-space: nowrap;
+    padding: 7px 12px;
+  }
+  .booking-shell {
+    padding: 22px 18px;
+    border-radius: 18px;
+    max-height: 92dvh;
+    overflow-y: auto;
+  }
+  .booking-shell h2 {
+    font-size: 28px;
+  }
   .form-grid,
   .plan-stats {
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+  .plan-image-wrap {
+    max-height: 46dvh;
+  }
+}
+
+@media (max-width: 480px) {
+  .brand-name {
+    font-size: 16px;
+  }
+  .cta-btn {
+    padding: 7px 11px;
+    font-size: 10.5px;
+  }
+  .form-grid {
     grid-template-columns: 1fr;
+  }
+  .tour-back,
+  .tour-plot-btn {
+    top: 102px;
+  }
+  .rv-stage {
+    aspect-ratio: 1 / 1;
+    max-height: 44dvh;
   }
 }
