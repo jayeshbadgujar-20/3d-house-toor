@@ -1,0 +1,412 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Villa Aurelia — Interactive 3D Architectural Residence</title>
+    <meta
+      name="description"
+      content="Explore Villa Aurelia in interactive 3D: detachable roof cutaway, live Day/Night lighting, exact dimensioned floor plan, and 112° wide interior room views."
+    />
+    <meta property="og:title" content="Villa Aurelia — Interactive 3D Residence" />
+    <meta
+      property="og:description"
+      content="A bespoke modern G+1 residence brought to life with interactive Three.js 3D cutaway, live solar lighting, and photoreal room views."
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body>
+    <div id="app">
+      <!-- WebGL 3D Canvas Stage -->
+      <canvas id="scene-canvas" aria-label="Interactive 3D architectural model of Villa Aurelia"></canvas>
+
+      <!-- Photoreal Dual-Buffer Crossfade Elevation Stage -->
+      <div id="gallery-stage" class="gallery-stage hidden" aria-hidden="true">
+        <img id="gallery-buf-a" class="gallery-img active" alt="Architectural elevation render" />
+        <img id="gallery-buf-b" class="gallery-img" alt="Architectural elevation render" />
+        <div id="gallery-lighting-tint" class="gallery-tint"></div>
+        <div class="gallery-vignette"></div>
+        <div class="gallery-caption">
+          <span id="gallery-tag" class="eyebrow">ELEVATION 01</span>
+          <h2 id="gallery-title">Aerial 45° Perspective</h2>
+          <p id="gallery-desc">Exact massing, terraced stone roof, peach &amp; charcoal architectural bands.</p>
+        </div>
+        <div class="gallery-thumbs" id="gallery-thumbs"></div>
+      </div>
+
+      <!-- 3D Projected Hotspot Pins Layer -->
+      <div id="hotspot-layer" class="hotspot-layer" aria-label="Room hotspots"></div>
+
+      <!-- Loading Screen -->
+      <div id="loader-overlay" class="loader-overlay">
+        <div class="loader-inner">
+          <div class="loader-emblem">
+            <span class="loader-ring"></span>
+            <span class="loader-monogram">VA</span>
+          </div>
+          <p class="eyebrow">PRIVATE RESIDENCE</p>
+          <h1 class="loader-title">Villa Aurelia</h1>
+          <div class="loader-bar-track">
+            <div class="loader-bar-fill" id="loader-bar"></div>
+          </div>
+          <p class="loader-status" id="loader-status">Sculpting architectural geometry…</p>
+        </div>
+      </div>
+
+      <!-- Top Editorial Navigation Bar -->
+      <header class="topbar">
+        <div class="brand">
+          <div class="brand-mark">VA</div>
+          <div class="brand-copy">
+            <span class="brand-name">Villa Aurelia</span>
+            <span class="brand-sub">32′-8″ × 50′-11″ · BESPOKE G+1 RESIDENCE</span>
+          </div>
+        </div>
+
+        <nav class="mode-switcher" aria-label="Experience modes">
+          <button class="mode-btn" data-mode="tour" id="btn-mode-tour">
+            <span>Guided Tour</span>
+          </button>
+          <button class="mode-btn active" data-mode="3d" id="btn-mode-3d">
+            <span>3D Model</span>
+          </button>
+          <button class="mode-btn" data-mode="cutaway" id="btn-mode-cutaway">
+            <span>45° Cutaway</span>
+          </button>
+          <button class="mode-btn" data-mode="topdown" id="btn-mode-topdown">
+            <span>Floorplan</span>
+          </button>
+          <button class="mode-btn" data-mode="elevations" id="btn-mode-elevations">
+            <span>Elevations</span>
+          </button>
+        </nav>
+
+        <div class="topbar-actions">
+          <button class="icon-btn" id="btn-blueprint" title="View dimensioned floor plan">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+              <rect x="3" y="3" width="18" height="18" rx="1" />
+              <line x1="3" y1="12" x2="21" y2="12" />
+              <line x1="12" y1="3" x2="12" y2="21" />
+              <line x1="12" y1="12" x2="12" y2="21" />
+            </svg>
+            <span class="btn-label">Plan</span>
+          </button>
+          <button class="cta-btn" id="btn-book">Book Private Visit</button>
+        </div>
+      </header>
+
+      <!-- Subtle Editorial Corner Info -->
+      <aside class="hero-caption" id="hero-caption">
+        <span class="eyebrow">ARCHITECTURAL SHOWCASE</span>
+        <h2 class="hero-heading">Sculpted for<br /><em>Light &amp; Living</em></h2>
+        <p class="hero-metrics">
+          <span>2 Bedrooms</span>
+          <i>·</i>
+          <span>Terrace Lounge</span>
+          <i>·</i>
+          <span>1,660 sq.ft Plot</span>
+        </p>
+      </aside>
+
+      <!-- Right Vertical Floor / Level Selector (Inspired by Clickable Property Guide) -->
+      <aside class="level-rail" id="level-rail" aria-label="Floor level selector">
+        <span class="rail-label">LEVEL</span>
+        <button class="level-pill" data-level="roof" title="Rooftop Terrace">
+          <strong>03</strong>
+          <small>Roof</small>
+        </button>
+        <button class="level-pill" data-level="first" title="First Floor &amp; Pergola Balcony">
+          <strong>02</strong>
+          <small>First</small>
+        </button>
+        <button class="level-pill active" data-level="ground" title="Ground Floor &amp; Residence">
+          <strong>01</strong>
+          <small>Ground</small>
+        </button>
+        <div class="rail-divider"></div>
+        <button class="rail-action" id="btn-roof-lift" title="Toggle detachable roof lift">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+            <path d="M12 3L2 9l10 6 10-6-10-6z" />
+            <path d="M2 15l10 6 10-6" />
+          </svg>
+          <small id="roof-lift-label">Lift</small>
+        </button>
+        <button class="rail-action active" id="btn-pins" title="Toggle room pins">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+            <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z" />
+            <circle cx="12" cy="10" r="3" />
+          </svg>
+          <small>Pins</small>
+        </button>
+      </aside>
+
+      <!-- Bottom Dock: Live Day/Night Solar Slider + Camera Presets -->
+      <footer class="bottom-dock">
+        <div class="dock-section camera-presets" id="camera-presets">
+          <button class="preset-btn active" data-preset="hero">Hero</button>
+          <button class="preset-btn" data-preset="front">Front</button>
+          <button class="preset-btn" data-preset="arrival">Arrival</button>
+          <button class="preset-btn" data-preset="terrace">Terrace</button>
+          <button class="preset-btn" data-preset="aerial">Aerial</button>
+        </div>
+
+        <div class="dock-divider"></div>
+
+        <div class="dock-section solar-control">
+          <div class="solar-header">
+            <span class="solar-icon" id="solar-icon">☀</span>
+            <span class="solar-time" id="solar-time">16:30</span>
+            <span class="solar-label" id="solar-phase">Golden Hour</span>
+          </div>
+          <div class="slider-wrap">
+            <input
+              type="range"
+              id="solar-slider"
+              min="0"
+              max="100"
+              value="58"
+              aria-label="Live Day to Night lighting slider"
+            />
+          </div>
+          <div class="solar-ticks">
+            <span>Dawn</span>
+            <span>Noon</span>
+            <span>Golden</span>
+            <span>Night</span>
+          </div>
+        </div>
+
+        <div class="dock-divider hide-mobile"></div>
+
+        <div class="dock-section quality-control hide-mobile">
+          <span class="micro-label">QUALITY</span>
+          <div class="quality-pills">
+            <button class="q-btn" data-quality="low">Low</button>
+            <button class="q-btn" data-quality="balanced">Med</button>
+            <button class="q-btn active" data-quality="high">High</button>
+          </div>
+        </div>
+      </footer>
+
+      <!-- Clickable Property Guide Interactive Tour Overlay -->
+      <div id="tour-overlay" class="tour-overlay hidden" aria-label="Guided clickable property tour">
+        <!-- Round Back Button (Top-Left per PDF Page 11) -->
+        <button id="tour-back" class="tour-back hidden" aria-label="Back">← Back</button>
+
+        <!-- Empty Plot <-> Built House Toggle (PDF Page 8) -->
+        <button id="tour-plot-toggle" class="tour-pill-btn tour-plot-btn">See Empty Plot</button>
+
+        <!-- Slide Out Flat Drawer Action (PDF Pages 5, 9, 11) -->
+        <button id="tour-drawer-btn" class="tour-action-btn pulse-target">Slide Out Flat ↗</button>
+
+        <!-- Tap Bedroom Inside Slid-Out Flat (PDF Page 11) -->
+        <button id="tour-bedroom-btn" class="tour-action-btn hidden">Enter Bedroom · Sunlight ☀</button>
+
+        <!-- Right Vertical Floor Slider (PDF Pages 11 & 13) -->
+        <div id="tour-floor-wrap" class="tour-floor-wrap">
+          <div id="tour-floor-badge" class="tour-floor-badge">Floor 01</div>
+          <input
+            id="tour-floor-slider"
+            class="tour-floor-slider"
+            type="range"
+            min="1"
+            max="3"
+            step="1"
+            value="1"
+            aria-label="Choose floor level"
+          />
+          <span class="tour-floor-cap">Slide Floor</span>
+        </div>
+
+        <!-- Step 4: Height-Matched Balcony View with Glass Railing Locked at 78% (PDF Page 7) -->
+        <div id="tour-balcony-view" class="tour-balcony-view hidden">
+          <img id="tour-balcony-img" class="tour-balcony-img" src="./assets/elevations/elevation3.jpeg" alt="View from selected floor" />
+          <div class="tour-balcony-vignette"></div>
+          <div class="tour-balcony-copy">
+            <span id="tour-balcony-tag" class="eyebrow">FLOOR 01 · GROUND FLOOR</span>
+            <p id="tour-balcony-desc">Eye-level view past the compound garden and illuminated planter wall.</p>
+          </div>
+          <!-- Locked horizontal glass railing & slim bronze handrail at exactly 78% height -->
+          <div class="balcony-railing" aria-hidden="true">
+            <div class="railing-handrail"></div>
+            <div class="railing-glass"></div>
+            <div class="railing-floor"></div>
+          </div>
+        </div>
+
+        <!-- Step 7: Live 3D Bedroom Sunlight Time-Lapse (7:00 AM -> 6:00 PM) -->
+        <div id="tour-sun-view" class="tour-sun-view hidden">
+          <canvas id="tour-sun-canvas" class="tour-sun-img"></canvas>
+          <div class="tour-sun-vignette"></div>
+          <div class="tour-sun-panel">
+            <div class="tour-sun-meta">
+              <span id="tour-sun-clock" class="tour-sun-clock">7:00 AM</span>
+              <span id="tour-sun-phase" class="tour-sun-phase">Morning · Low East Sun</span>
+            </div>
+            <input id="tour-sun-slider" type="range" min="0" max="100" value="12" aria-label="Bedroom sunlight time of day" />
+            <div class="tour-sun-ticks">
+              <span>7:00 AM</span>
+              <span>12:30 PM</span>
+              <span>6:00 PM</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Single Short Bottom Hint Pill (PDF Page 11) -->
+        <div id="tour-hint" class="tour-hint">Slide floors on the right for balcony views, or tap "Slide Out Flat"</div>
+      </div>
+
+      <!-- Ambient Hint & Artist's Impression Disclosure -->
+      <div class="bottom-meta">
+        <span class="hint-pill" id="hint-pill">Drag to orbit · Scroll to zoom · Click any room pin</span>
+        <span class="disclosure">Artist’s impression · Dimensions per architectural plan</span>
+      </div>
+
+      <!-- Hover Room Card (Follows hovered pin) -->
+      <div id="hover-card" class="hover-card hidden" role="tooltip">
+        <span id="hc-eyebrow" class="eyebrow">GROUND FLOOR</span>
+        <h3 id="hc-title">Hall &amp; Living</h3>
+        <p id="hc-dims">20′-9″ × 15′-0″</p>
+        <span id="hc-cta" class="hc-cta">Click to explore interior →</span>
+      </div>
+
+      <!-- Curved 112° Room Viewer Modal -->
+      <div id="room-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="rv-title">
+        <div class="modal-backdrop" id="rv-backdrop"></div>
+        <div class="room-viewer-shell">
+          <div class="rv-header">
+            <div>
+              <span class="eyebrow" id="rv-eyebrow">GROUND FLOOR · 16MM WIDE</span>
+              <h2 id="rv-title">Hall &amp; Living</h2>
+            </div>
+            <div class="rv-meta-badges">
+              <span class="badge-gold" id="rv-dims">20′-9″ × 15′-0″</span>
+              <span class="badge-outline">Live 3D Interior</span>
+              <button class="close-btn" id="rv-close" aria-label="Close room viewer">✕</button>
+            </div>
+          </div>
+
+          <div class="rv-stage" id="rv-stage">
+            <canvas id="rv-canvas"></canvas>
+            <div class="rv-vignette"></div>
+
+            <!-- Radial FOV Compass -->
+            <div class="fov-compass" aria-hidden="true">
+              <svg viewBox="0 0 100 100" class="compass-svg">
+                <circle cx="50" cy="50" r="44" fill="none" stroke="rgba(223,185,130,0.22)" stroke-width="1" />
+                <circle cx="50" cy="50" r="36" fill="none" stroke="rgba(255,255,255,0.08)" stroke-dasharray="2 3" stroke-width="1" />
+                <path id="compass-arc" d="M 50 50 L 22 18 A 44 44 0 0 1 78 18 Z" fill="rgba(223,185,130,0.22)" stroke="#dfb982" stroke-width="1.2" />
+                <text x="50" y="13" text-anchor="middle" fill="#dfb982" font-size="8" font-family="Plus Jakarta Sans">N</text>
+                <text x="89" y="53" text-anchor="middle" fill="rgba(255,255,255,0.45)" font-size="7" font-family="Plus Jakarta Sans">E</text>
+                <text x="50" y="93" text-anchor="middle" fill="rgba(255,255,255,0.45)" font-size="7" font-family="Plus Jakarta Sans">S</text>
+                <text x="11" y="53" text-anchor="middle" fill="rgba(255,255,255,0.45)" font-size="7" font-family="Plus Jakarta Sans">W</text>
+              </svg>
+              <span class="compass-deg" id="compass-deg">0° · 112°</span>
+            </div>
+
+            <div class="rv-drag-hint">Drag to look around · Scroll to zoom · Live 3D</div>
+          </div>
+
+          <div class="rv-footer">
+            <p id="rv-desc" class="rv-desc">Spacious living hall anchored by an L-shaped linen sofa and floating timber stair.</p>
+            <div class="rv-nav" id="rv-nav"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Dimensioned Floor Plan Lightbox Modal -->
+      <div id="plan-modal" class="modal hidden" role="dialog" aria-modal="true" aria-label="Dimensioned floor plan">
+        <div class="modal-backdrop" id="plan-backdrop"></div>
+        <div class="plan-modal-shell">
+          <div class="rv-header">
+            <div>
+              <span class="eyebrow">ARCHITECTURAL CAD DRAWING</span>
+              <h2>Ground Floor Plan · 32′-8″ × 50′-11″</h2>
+            </div>
+            <button class="close-btn" id="plan-close" aria-label="Close floor plan">✕</button>
+          </div>
+          <div class="plan-image-wrap">
+            <img src="./assets/floorplan.png" alt="Dimensioned ground floor plan showing rooms and columns C1 to C14" />
+          </div>
+          <div class="plan-stats">
+            <div><span>Hall</span><strong>20′-9″ × 15′-0″</strong></div>
+            <div><span>Kitchen</span><strong>14′-8″ × 12′-6″</strong></div>
+            <div><span>Bed 1</span><strong>11′-7″ × 14′-6″</strong></div>
+            <div><span>Bed 2</span><strong>15′-2″ × 12′-0″</strong></div>
+            <div><span>Otta</span><strong>7′-10″ × 9′-9″</strong></div>
+            <div><span>Store</span><strong>4′-0″ × 9′-0″</strong></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Booking / Private Site Visit Modal -->
+      <div id="booking-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="bk-title">
+        <div class="modal-backdrop" id="bk-backdrop"></div>
+        <div class="booking-shell">
+          <button class="close-btn booking-close" id="bk-close" aria-label="Close booking modal">✕</button>
+          <span class="eyebrow">PRIVATE CONSULTATION</span>
+          <h2 id="bk-title">Reserve a Site Visit</h2>
+          <p class="bk-sub">
+            Schedule an architect-guided walkthrough of Villa Aurelia with full structural &amp; material specifications.
+          </p>
+          <form id="booking-form" novalidate>
+            <div class="form-row">
+              <label for="bk-name">Full Name</label>
+              <input id="bk-name" type="text" required placeholder="e.g. Aarav Sharma" />
+            </div>
+            <div class="form-grid">
+              <div class="form-row">
+                <label for="bk-phone">Phone / WhatsApp</label>
+                <input id="bk-phone" type="tel" required placeholder="+91 98765 43210" />
+              </div>
+              <div class="form-row">
+                <label for="bk-email">Email Address</label>
+                <input id="bk-email" type="email" required placeholder="name@example.com" />
+              </div>
+            </div>
+            <div class="form-grid">
+              <div class="form-row">
+                <label for="bk-date">Preferred Date</label>
+                <input id="bk-date" type="date" required />
+              </div>
+              <div class="form-row">
+                <label for="bk-slot">Time Slot</label>
+                <select id="bk-slot">
+                  <option>10:00 AM — Morning Light</option>
+                  <option>1:30 PM — Afternoon</option>
+                  <option selected>4:30 PM — Golden Hour</option>
+                  <option>7:00 PM — Night Lighting</option>
+                </select>
+              </div>
+            </div>
+            <div class="form-row">
+              <label for="bk-note">Notes (Optional)</label>
+              <textarea id="bk-note" rows="2" placeholder="Questions about finishes, Vastu, or custom modifications…"></textarea>
+            </div>
+            <button type="submit" class="cta-btn bk-submit">Confirm Private Appointment</button>
+            <p class="form-error hidden" id="bk-error">Please complete your name, phone number, email, and preferred date.</p>
+          </form>
+          <div id="bk-success" class="bk-success hidden">
+            <div class="success-icon">✓</div>
+            <h3>Appointment Requested</h3>
+            <p id="bk-success-msg">Thank you. Our architectural concierge will contact you shortly to confirm your visit.</p>
+            <button class="mode-btn active" id="bk-done">Return to Residence</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- WebGL Fallback Notice -->
+      <div id="webgl-fallback" class="webgl-fallback hidden">
+        <h2>3D Preview Unavailable</h2>
+        <p>Your browser or device has WebGL disabled. Switch to the <strong>Elevations</strong> tab above to explore all renders.</p>
+      </div>
+    </div>
+
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
